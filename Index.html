@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Manipulation in Python – Build Task</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+
+/* ─── reset & base ─── */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin:0; padding:0; background:#f5f5f5; font-family:'Lato',sans-serif; font-size:14pt; color:#333; line-height:1.65; }
+
+/* ─── layout wrapper ─── */
+.page { max-width:900px; margin:0 auto; padding:0 0 80px; }
+
+/* ─── banner ─── */
+.banner { background:#007BA6; padding:32px 40px 28px; }
+.banner-title { font-size:24pt; font-weight:700; color:#fff; margin:0 0 6px; }
+.banner-sub { font-size:14pt; color:rgba(255,255,255,0.88); }
+.banner-tags { margin-top:14px; display:flex; gap:12px; flex-wrap:wrap; }
+.banner-tag { background:rgba(255,255,255,0.2); color:#fff; font-size:11pt; font-weight:700; padding:4px 14px; border-radius:20px; }
+
+/* ─── progress bar ─── */
+.progress-wrap { background:#fff; border-bottom:1px solid #d0d0d0; padding:14px 40px; display:flex; align-items:center; gap:16px; }
+.progress-label { font-size:11pt; font-weight:700; color:#007BA6; white-space:nowrap; }
+.progress-bar-outer { flex:1; height:10px; background:#d0d0d0; border-radius:10px; overflow:hidden; }
+.progress-bar-inner { height:100%; width:0%; background:#007BA6; border-radius:10px; transition:width 0.4s ease; }
+.progress-count { font-size:11pt; font-weight:700; color:#555; white-space:nowrap; }
+
+/* ─── main content padding ─── */
+.content { padding:40px 40px 0; }
+
+/* ─── question card ─── */
+.q-card {
+  background:#fff; border:1px solid #d0d0d0; border-radius:6px;
+  padding:22px 26px; margin-bottom:28px;
+  transition: border-color 0.2s;
+}
+.q-card.answered-correct { border-color:#388e3c; }
+.q-card.answered-wrong   { border-color:#C62828; }
+
+/* ─── question header ─── */
+.q-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.q-number {
+  min-width:32px; height:32px; border-radius:50%;
+  background:#007BA6; color:#fff;
+  font-size:12pt; font-weight:700;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.q-type-badge {
+  font-size:10pt; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+  padding:3px 10px; border-radius:20px; border:1px solid;
+}
+.badge-mcq   { color:#007BA6; border-color:#b3d4e8; background:#e3f2fd; }
+.badge-fitg  { color:#6a1b9a; border-color:#ce93d8; background:#f3e5f5; }
+.badge-trace { color:#e65100; border-color:#ffcc80; background:#fff3e0; }
+.badge-error { color:#C62828; border-color:#ef9a9a; background:#ffebee; }
+
+/* ─── question stem ─── */
+.q-stem { font-size:14pt; font-weight:700; color:#333; line-height:1.5; margin-bottom:16px; }
+
+/* ─── code block ─── */
+.code-block {
+  background:#1e1e2e; border-radius:6px; padding:16px 20px;
+  overflow-x:auto; margin-bottom:16px;
+}
+.code-block code {
+  font-family:'Courier New',Courier,monospace; font-size:12pt;
+  line-height:2.0; color:#cdd6f4; white-space:pre; display:block;
+}
+.c-var    { color:#fab387; }
+.c-op     { color:#89dceb; }
+.c-str    { color:#a6e3a1; }
+.c-num    { color:#b5cea8; }
+.c-kw     { color:#cba6f7; }
+.c-fn     { color:#89b4fa; }
+.c-comment{ color:#6c7086; }
+
+/* ─── MCQ options ─── */
+.options { list-style:none; margin:0; padding:0; }
+.options li { margin-bottom:10px; }
+.opt-label {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:11px 16px; border:2px solid #d0d0d0; border-radius:6px;
+  background:#fff; cursor:pointer;
+  transition: background 0.15s, border-color 0.15s;
+  user-select:none; -webkit-user-select:none;
+}
+.opt-label:hover { background:#e3f2fd; border-color:#007BA6; }
+.opt-letter {
+  min-width:26px; height:26px; border-radius:50%;
+  background:#e0e0e0; color:#555;
+  font-size:11pt; font-weight:700;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  margin-top:1px;
+}
+.opt-text { font-size:14pt; color:#333; line-height:1.4; }
+input[type="radio"] { display:none; }
+
+/* selected state (before submit) */
+input[type="radio"]:checked + .opt-label { background:#e3f2fd; border-color:#007BA6; }
+input[type="radio"]:checked + .opt-label .opt-letter { background:#007BA6; color:#fff; }
+
+/* correct state (after submit) */
+.opt-label.correct { background:#e8f5e9 !important; border-color:#388e3c !important; }
+.opt-label.correct .opt-letter { background:#388e3c !important; color:#fff !important; }
+.opt-label.correct .opt-text { color:#1b5e20 !important; font-weight:700; }
+
+/* wrong state (after submit) */
+.opt-label.wrong { background:#ffebee !important; border-color:#C62828 !important; }
+.opt-label.wrong .opt-letter { background:#C62828 !important; color:#fff !important; }
+.opt-label.wrong .opt-text { color:#7f0000 !important; }
+
+/* disabled after submit */
+.opt-label.disabled { cursor:default; pointer-events:none; }
+
+/* ─── feedback strip ─── */
+.q-feedback {
+  display:none; margin-top:14px; padding:14px 18px; border-radius:6px;
+  font-size:13.5pt; line-height:1.65;
+}
+.q-feedback.show { display:block; }
+.q-feedback.fb-ok  { background:#e8f5e9; color:#1b5e20; border:1px solid #81c784; }
+.q-feedback.fb-bad { background:#ffebee; color:#7f0000; border:1px solid #ef9a9a; }
+
+/* ─── info boxes ─── */
+.info-blue { border-left:4px solid #007BA6; background:#e3f2fd; padding:12px 16px; border-radius:0 6px 6px 0; margin:12px 0; }
+.info-red  { border-left:4px solid #C62828; background:#ffebee; padding:12px 16px; border-radius:0 6px 6px 0; margin:12px 0; }
+
+/* ─── inline table ─── */
+.neat-table { width:100%; border-collapse:collapse; font-size:13pt; margin:12px 0; }
+.neat-table th { background:#007BA6; color:#fff; padding:8px 12px; text-align:left; border:1px solid #007BA6; }
+.neat-table td { padding:8px 12px; border:1px solid #d0d0d0; }
+.neat-table tr:nth-child(even) td { background:#f9f9f9; }
+.neat-table .hi { background:#e8f5e9 !important; font-weight:700; color:#1b5e20; }
+
+/* ─── submit section ─── */
+.submit-section { margin-top:36px; text-align:center; }
+.submit-btn {
+  background:#007BA6; color:#fff; border:none; border-radius:6px;
+  font-family:'Lato',sans-serif; font-size:15pt; font-weight:700;
+  padding:16px 56px; cursor:pointer;
+  transition: background 0.2s, transform 0.1s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+.submit-btn:hover { background:#005f82; transform:translateY(-1px); }
+.submit-btn:active { transform:translateY(0); }
+.submit-btn:disabled { background:#a0a0a0; cursor:not-allowed; transform:none; }
+.unanswered-warning {
+  display:none; margin-top:12px;
+  font-size:13pt; color:#C62828; font-weight:700;
+}
+
+/* ─── results panel ─── */
+.results-panel {
+  display:none; margin-top:32px;
+  background:#fff; border:1px solid #d0d0d0; border-radius:6px;
+  padding:28px 32px;
+}
+.results-panel.show { display:block; }
+.results-title { font-size:20pt; font-weight:700; color:#007BA6; margin-bottom:6px; }
+.results-score { font-size:36pt; font-weight:700; text-align:center; margin:18px 0 6px; }
+.results-fraction { font-size:14pt; color:#555; text-align:center; margin-bottom:20px; }
+
+.grade-band {
+  border-radius:6px; padding:14px 20px; margin-bottom:18px;
+  font-size:14pt; font-weight:700; text-align:center; line-height:1.5;
+}
+.grade-a { background:#e8f5e9; color:#1b5e20; border:1px solid #81c784; }
+.grade-b { background:#e3f2fd; color:#0d47a1; border:1px solid #90caf9; }
+.grade-c { background:#fff3e0; color:#e65100; border:1px solid #ffcc80; }
+.grade-d { background:#ffebee; color:#7f0000; border:1px solid #ef9a9a; }
+
+.results-breakdown { margin-top:16px; }
+.breakdown-row {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 0; border-bottom:1px solid #f0f0f0;
+  font-size:13pt;
+}
+.breakdown-row:last-child { border-bottom:none; }
+.breakdown-icon { font-size:16pt; flex-shrink:0; min-width:24px; }
+.breakdown-q { color:#555; flex:1; }
+.breakdown-result { font-weight:700; white-space:nowrap; }
+.breakdown-result.ok  { color:#388e3c; }
+.breakdown-result.bad { color:#C62828; }
+
+.next-steps {
+  border-left:4px solid #007BA6; background:#e3f2fd;
+  padding:14px 18px; border-radius:0 6px 6px 0; margin-top:18px;
+}
+
+/* ─── index/string anatomy box ─── */
+.str-anatomy { overflow-x:auto; margin:12px 0; }
+.str-anatomy table { border-collapse:collapse; font-family:'Courier New',monospace; font-size:12pt; }
+.str-anatomy .char-cell  { padding:8px 12px; border:2px solid #007BA6; background:#007BA6; color:#fff; text-align:center; font-weight:700; }
+.str-anatomy .index-cell { padding:4px 12px; text-align:center; font-family:'Lato',sans-serif; font-size:11pt; color:#C62828; font-weight:700; }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══ BANNER ══ -->
+  <div class="banner">
+    <div class="banner-title">String Manipulation in Python</div>
+    <div class="banner-sub">Build Task &nbsp;|&nbsp; Year 10 Computer Science &nbsp;&middot;&nbsp; Edexcel iGCSE 4CP0</div>
+    <div class="banner-tags">
+      <span class="banner-tag">&#9679; 30 minutes</span>
+      <span class="banner-tag">&#9679; 10 questions</span>
+      <span class="banner-tag">&#9679; Submit for instant feedback</span>
+    </div>
+  </div>
+
+  <!-- ══ PROGRESS BAR ══ -->
+  <div class="progress-wrap">
+    <span class="progress-label">Progress</span>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 10 answered</span>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ INTRO ══ -->
+    <div class="info-blue" style="margin-bottom:28px;">
+      <div style="font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#128196; Instructions</div>
+      <p style="font-size:14pt;color:#0d47a1;margin:0;line-height:1.6;">Answer <strong>all 10 questions</strong> below. Questions include multiple-choice, code tracing, spot-the-error, and output prediction. When you have answered every question, press <strong>Submit All Answers</strong> to see your score and detailed feedback for each question.</p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q1 — MCQ — negative indexing
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card1">
+      <div class="q-header">
+        <div class="q-number">1</div>
+        <span class="q-type-badge badge-mcq">Multiple Choice</span>
+      </div>
+      <div class="q-stem">A program contains <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">word = "Algorithm"</code>. What is the value of <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">word[-2]</code>?</div>
+      <ul class="options">
+        <li><input type="radio" id="q1A" name="q1" value="A"><label class="opt-label" for="q1A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">'g'</code></span></label></li>
+        <li><input type="radio" id="q1B" name="q1" value="B"><label class="opt-label" for="q1B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">'h'</code></span></label></li>
+        <li><input type="radio" id="q1C" name="q1" value="C"><label class="opt-label" for="q1C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">'m'</code></span></label></li>
+        <li><input type="radio" id="q1D" name="q1" value="D"><label class="opt-label" for="q1D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">'A'</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb1"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q2 — Trace — concatenation + len inside print
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card2">
+      <div class="q-header">
+        <div class="q-number">2</div>
+        <span class="q-type-badge badge-trace">Trace the Code</span>
+      </div>
+      <div class="q-stem">What is printed when the following code runs?</div>
+      <div class="code-block"><code><span class="c-var">city</span> <span class="c-op">=</span> <span class="c-str">"Manchester"</span>
+<span class="c-fn">print</span>(<span class="c-str">"Length: "</span> <span class="c-op">+</span> <span class="c-fn">str</span>(<span class="c-fn">len</span>(<span class="c-var">city</span>)))</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q2A" name="q2" value="A"><label class="opt-label" for="q2A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">Length: 9</code></span></label></li>
+        <li><input type="radio" id="q2B" name="q2" value="B"><label class="opt-label" for="q2B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">Length: 10</code></span></label></li>
+        <li><input type="radio" id="q2C" name="q2" value="C"><label class="opt-label" for="q2C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">10</code></span></label></li>
+        <li><input type="radio" id="q2D" name="q2" value="D"><label class="opt-label" for="q2D"><span class="opt-letter">D</span><span class="opt-text">A TypeError — you cannot use <code style="font-family:'Courier New',monospace;">+</code> with <code style="font-family:'Courier New',monospace;">str(len())</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb2"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q3 — MCQ — .find() return value
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card3">
+      <div class="q-header">
+        <div class="q-number">3</div>
+        <span class="q-type-badge badge-mcq">Multiple Choice</span>
+      </div>
+      <div class="q-stem">A program contains <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">email = "student@school.ac.uk"</code>. What value does <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">email.find("@")</code> return?</div>
+      <ul class="options">
+        <li><input type="radio" id="q3A" name="q3" value="A"><label class="opt-label" for="q3A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">True</code></span></label></li>
+        <li><input type="radio" id="q3B" name="q3" value="B"><label class="opt-label" for="q3B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">7</code></span></label></li>
+        <li><input type="radio" id="q3C" name="q3" value="C"><label class="opt-label" for="q3C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">"@"</code></span></label></li>
+        <li><input type="radio" id="q3D" name="q3" value="D"><label class="opt-label" for="q3D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">1</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb3"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q4 — Spot the Error
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card4">
+      <div class="q-header">
+        <div class="q-number">4</div>
+        <span class="q-type-badge badge-error">Spot the Error</span>
+      </div>
+      <div class="q-stem">The program below is meant to print <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">You scored: 87</code> but it crashes with a <strong>TypeError</strong>. Which line contains the error, and what is the fix?</div>
+      <div class="code-block"><code><span class="c-var">score</span> <span class="c-op">=</span> <span class="c-num">87</span>
+<span class="c-fn">print</span>(<span class="c-str">"You scored: "</span> <span class="c-op">+</span> <span class="c-var">score</span>)</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q4A" name="q4" value="A"><label class="opt-label" for="q4A"><span class="opt-letter">A</span><span class="opt-text">Line 1 — change <code style="font-family:'Courier New',monospace;">score = 87</code> to <code style="font-family:'Courier New',monospace;">score = "87"</code></span></label></li>
+        <li><input type="radio" id="q4B" name="q4" value="B"><label class="opt-label" for="q4B"><span class="opt-letter">B</span><span class="opt-text">Line 2 — change <code style="font-family:'Courier New',monospace;">"You scored: " + score</code> to <code style="font-family:'Courier New',monospace;">"You scored: " + str(score)</code></span></label></li>
+        <li><input type="radio" id="q4C" name="q4" value="C"><label class="opt-label" for="q4C"><span class="opt-letter">C</span><span class="opt-text">Line 2 — change <code style="font-family:'Courier New',monospace;">"You scored: "</code> to <code style="font-family:'Courier New',monospace;">int("You scored: ")</code></span></label></li>
+        <li><input type="radio" id="q4D" name="q4" value="D"><label class="opt-label" for="q4D"><span class="opt-letter">D</span><span class="opt-text">There is no error — Python automatically converts integers in <code style="font-family:'Courier New',monospace;">print()</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb4"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q5 — Trace — slice + strip + upper chain
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card5">
+      <div class="q-header">
+        <div class="q-number">5</div>
+        <span class="q-type-badge badge-trace">Trace the Code</span>
+      </div>
+      <div class="q-stem">What is the value of <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">result</code> after the following code runs?</div>
+      <div class="code-block"><code><span class="c-var">data</span>   <span class="c-op">=</span> <span class="c-str">"  python  "</span>
+<span class="c-var">result</span> <span class="c-op">=</span> <span class="c-var">data</span>.<span class="c-fn">strip</span>().<span class="c-fn">upper</span>()[:<span class="c-num">3</span>]</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q5A" name="q5" value="A"><label class="opt-label" for="q5A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">"  p"</code></span></label></li>
+        <li><input type="radio" id="q5B" name="q5" value="B"><label class="opt-label" for="q5B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">"PYT"</code></span></label></li>
+        <li><input type="radio" id="q5C" name="q5" value="C"><label class="opt-label" for="q5C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">"pyt"</code></span></label></li>
+        <li><input type="radio" id="q5D" name="q5" value="D"><label class="opt-label" for="q5D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">"PYTHON"</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb5"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q6 — MCQ — for loop counting digits
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card6">
+      <div class="q-header">
+        <div class="q-number">6</div>
+        <span class="q-type-badge badge-trace">Trace the Code</span>
+      </div>
+      <div class="q-stem">What does the following program print?</div>
+      <div class="code-block"><code><span class="c-var">text</span>  <span class="c-op">=</span> <span class="c-str">"4CP0 is gr8"</span>
+<span class="c-var">count</span> <span class="c-op">=</span> <span class="c-num">0</span>
+<span class="c-kw">for</span> <span class="c-var">ch</span> <span class="c-kw">in</span> <span class="c-var">text</span>:
+    <span class="c-kw">if</span> <span class="c-var">ch</span>.<span class="c-fn">isdigit</span>():
+        <span class="c-var">count</span> <span class="c-op">+=</span> <span class="c-num">1</span>
+<span class="c-fn">print</span>(<span class="c-var">count</span>)</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q6A" name="q6" value="A"><label class="opt-label" for="q6A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">2</code></span></label></li>
+        <li><input type="radio" id="q6B" name="q6" value="B"><label class="opt-label" for="q6B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">11</code></span></label></li>
+        <li><input type="radio" id="q6C" name="q6" value="C"><label class="opt-label" for="q6C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">3</code></span></label></li>
+        <li><input type="radio" id="q6D" name="q6" value="D"><label class="opt-label" for="q6D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">0</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb6"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q7 — Spot the Error — student uses wrong slice indices
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card7">
+      <div class="q-header">
+        <div class="q-number">7</div>
+        <span class="q-type-badge badge-error">Spot the Error</span>
+      </div>
+      <div class="q-stem">A student wants to extract the first name from the string <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">full = "Ada Lovelace"</code> — they expect the output to be <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">Ada</code>. Their code is shown below. What is wrong?</div>
+      <div class="code-block"><code><span class="c-var">full</span>       <span class="c-op">=</span> <span class="c-str">"Ada Lovelace"</span>
+<span class="c-var">first_name</span> <span class="c-op">=</span> <span class="c-var">full</span>[<span class="c-num">1</span>:<span class="c-num">3</span>]
+<span class="c-fn">print</span>(<span class="c-var">first_name</span>)</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q7A" name="q7" value="A"><label class="opt-label" for="q7A"><span class="opt-letter">A</span><span class="opt-text">The slice should be <code style="font-family:'Courier New',monospace;">full[0:3]</code> — it must start at index 0 to include the 'A'</span></label></li>
+        <li><input type="radio" id="q7B" name="q7" value="B"><label class="opt-label" for="q7B"><span class="opt-letter">B</span><span class="opt-text">The slice should be <code style="font-family:'Courier New',monospace;">full[1:4]</code> — the end index needs to increase by 1</span></label></li>
+        <li><input type="radio" id="q7C" name="q7" value="C"><label class="opt-label" for="q7C"><span class="opt-letter">C</span><span class="opt-text">The code is correct — <code style="font-family:'Courier New',monospace;">full[1:3]</code> gives <code style="font-family:'Courier New',monospace;">"Ada"</code></span></label></li>
+        <li><input type="radio" id="q7D" name="q7" value="D"><label class="opt-label" for="q7D"><span class="opt-letter">D</span><span class="opt-text">The variable name <code style="font-family:'Courier New',monospace;">first_name</code> is invalid Python — underscores are not allowed in variable names</span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb7"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q8 — MCQ — building reversed string output
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card8">
+      <div class="q-header">
+        <div class="q-number">8</div>
+        <span class="q-type-badge badge-trace">Trace the Code</span>
+      </div>
+      <div class="q-stem">What is printed when the following code runs?</div>
+      <div class="code-block"><code><span class="c-var">word</span>   <span class="c-op">=</span> <span class="c-str">"Data"</span>
+<span class="c-var">output</span> <span class="c-op">=</span> <span class="c-str">""</span>
+<span class="c-kw">for</span> <span class="c-var">ch</span> <span class="c-kw">in</span> <span class="c-var">word</span>:
+    <span class="c-var">output</span> <span class="c-op">=</span> <span class="c-var">ch</span> <span class="c-op">+</span> <span class="c-var">output</span>
+<span class="c-fn">print</span>(<span class="c-var">output</span>)</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q8A" name="q8" value="A"><label class="opt-label" for="q8A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">Data</code></span></label></li>
+        <li><input type="radio" id="q8B" name="q8" value="B"><label class="opt-label" for="q8B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">DATA</code></span></label></li>
+        <li><input type="radio" id="q8C" name="q8" value="C"><label class="opt-label" for="q8C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">ataD</code></span></label></li>
+        <li><input type="radio" id="q8D" name="q8" value="D"><label class="opt-label" for="q8D"><span class="opt-letter">D</span><span class="opt-text">The code causes an error — you cannot use <code style="font-family:'Courier New',monospace;">+</code> to join a character and a string inside a loop</span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb8"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q9 — MCQ — .replace() chained with .lower()
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card9">
+      <div class="q-header">
+        <div class="q-number">9</div>
+        <span class="q-type-badge badge-trace">Trace the Code</span>
+      </div>
+      <div class="q-stem">What does the following code print?</div>
+      <div class="code-block"><code><span class="c-var">tag</span> <span class="c-op">=</span> <span class="c-str">"Hello_World"</span>
+<span class="c-fn">print</span>(<span class="c-var">tag</span>.<span class="c-fn">replace</span>(<span class="c-str">"_"</span>, <span class="c-str">" "</span>).<span class="c-fn">lower</span>())</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q9A" name="q9" value="A"><label class="opt-label" for="q9A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">Hello_World</code></span></label></li>
+        <li><input type="radio" id="q9B" name="q9" value="B"><label class="opt-label" for="q9B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">hello world</code></span></label></li>
+        <li><input type="radio" id="q9C" name="q9" value="C"><label class="opt-label" for="q9C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">Hello World</code></span></label></li>
+        <li><input type="radio" id="q9D" name="q9" value="D"><label class="opt-label" for="q9D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">HELLO WORLD</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb9"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         Q10 — MCQ — complete the program (exam style)
+    ══════════════════════════════════════════════════ -->
+    <div class="q-card" id="card10">
+      <div class="q-header">
+        <div class="q-number">10</div>
+        <span class="q-type-badge badge-mcq">Complete the Program</span>
+      </div>
+      <div class="q-stem">A programmer is writing a login system. The program should accept a username regardless of how the user capitalises it, comparing it to the stored value <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">"admin"</code>. Which line correctly completes the program?</div>
+      <div class="code-block"><code><span class="c-var">username</span> <span class="c-op">=</span> <span class="c-fn">input</span>(<span class="c-str">"Enter username: "</span>)
+<span class="c-kw">if</span> <span class="c-comment">_________________________</span>:
+    <span class="c-fn">print</span>(<span class="c-str">"Access granted"</span>)
+<span class="c-kw">else</span>:
+    <span class="c-fn">print</span>(<span class="c-str">"Access denied"</span>)</code></div>
+      <ul class="options">
+        <li><input type="radio" id="q10A" name="q10" value="A"><label class="opt-label" for="q10A"><span class="opt-letter">A</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">username == "admin"</code></span></label></li>
+        <li><input type="radio" id="q10B" name="q10" value="B"><label class="opt-label" for="q10B"><span class="opt-letter">B</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">username.upper() == "admin"</code></span></label></li>
+        <li><input type="radio" id="q10C" name="q10" value="C"><label class="opt-label" for="q10C"><span class="opt-letter">C</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">username.lower() == "admin"</code></span></label></li>
+        <li><input type="radio" id="q10D" name="q10" value="D"><label class="opt-label" for="q10D"><span class="opt-letter">D</span><span class="opt-text"><code style="font-family:'Courier New',monospace;">str(username) == "admin"</code></span></label></li>
+      </ul>
+      <div class="q-feedback" id="fb10"></div>
+    </div>
+
+    <!-- ══ SUBMIT ══ -->
+    <div class="submit-section">
+      <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">Submit All Answers</button>
+      <div class="unanswered-warning" id="unansWarn">&#9888; Please answer all 10 questions before submitting.</div>
+    </div>
+
+    <!-- ══ RESULTS PANEL ══ -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-title">&#127881; Your Results</div>
+      <div class="results-score" id="scoreDisplay"></div>
+      <div class="results-fraction" id="scoreFraction"></div>
+      <div class="grade-band" id="gradeBand"></div>
+
+      <div class="results-breakdown" id="breakdownList"></div>
+
+      <div class="next-steps">
+        <div style="font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">&#128218; Next steps</div>
+        <ul style="font-size:14pt;color:#0d47a1;line-height:1.9;padding-left:1.4em;margin:0;" id="nextStepsList"></ul>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page -->
+
+<script>
+/* ── answer key ── */
+const ANSWERS = {
+  q1: 'A',   // placeholder — overridden below after recount
+  q2: 'B',   // len("Manchester") = 10
+  q3: 'B',   // .find("@") returns index 7
+  q4: 'B',   // fix: str(score)
+  q5: 'B',   // strip→"python", upper→"PYTHON", [:3]→"PYT"
+  q6: 'C',   // digits: 4,0,8 → count = 3
+  q7: 'A',   // full[1:3] misses 'A' at index 0 — must be full[0:3]
+  q8: 'C',   // reversed "Data" → "ataD"
+  q9: 'B',   // replace _ with space then lower → "hello world"
+  q10:'C'    // .lower() == "admin"
+};
+
+/* ── Recount Q1: "Algorithm" = A(0)l(1)g(2)o(3)r(4)i(5)t(6)h(7)m(8)
+   word[-1]=m, word[-2]=h → correct answer is B ── */
+ANSWERS.q1 = 'B';
+
+/* ── feedback text ── */
+const FEEDBACK = {
+  q1: {
+    correct: `&#10003; <strong>Correct!</strong> In <strong>"Algorithm"</strong> the indices run: A(0) l(1) g(2) o(3) r(4) i(5) t(6) h(7) m(8). Negative indices count backwards from the end: <code style="font-family:'Courier New',monospace;">[-1]</code> = <strong>'m'</strong>, <code style="font-family:'Courier New',monospace;">[-2]</code> = <strong>'h'</strong>. Negative indexing is a fast way to access characters near the end without needing to know the exact length.`,
+    A: `&#10007; <strong>'g'</strong> is at index 2, not &minus;2. Negative indices count from the <em>right</em>: <code style="font-family:'Courier New',monospace;">[-1]</code> = 'm' (last), <code style="font-family:'Courier New',monospace;">[-2]</code> = <strong>'h'</strong> (second-to-last). "Algorithm" has 9 characters, so index &minus;2 maps to forward index 7.`,
+    C: `&#10007; <strong>'m'</strong> is at index &minus;1, not &minus;2. In <strong>"Algorithm"</strong>: <code style="font-family:'Courier New',monospace;">[-1]</code> is always the <em>last</em> character. Moving one further back, <code style="font-family:'Courier New',monospace;">[-2]</code>, gives the second-to-last character: <strong>'h'</strong>.`,
+    D: `&#10007; <strong>'A'</strong> is at index 0, the very first character. Negative indices count backwards from the end, not from the start. <code style="font-family:'Courier New',monospace;">word[-2]</code> gives the second-to-last character of "Algorithm", which is <strong>'h'</strong>.`
+  },
+  q2: {
+    correct: `&#10003; <strong>Correct!</strong> <code style="font-family:'Courier New',monospace;">len("Manchester")</code> = <strong>10</strong> (M-a-n-c-h-e-s-t-e-r). <code style="font-family:'Courier New',monospace;">str(10)</code> converts it to the string <strong>"10"</strong>, which can then be concatenated with <strong>"Length: "</strong> using <code style="font-family:'Courier New',monospace;">+</code>. Output: <strong>Length: 10</strong>.`,
+    A: `&#10007; <strong>9</strong> would be wrong — count again: M(1) a(2) n(3) c(4) h(5) e(6) s(7) t(8) e(9) r(10). "Manchester" has <strong>10</strong> characters. <code style="font-family:'Courier New',monospace;">len()</code> counts every letter, so the output is <strong>Length: 10</strong>.`,
+    C: `&#10007; <strong>10</strong> alone would be printed if the code were just <code style="font-family:'Courier New',monospace;">print(len(city))</code>. But here the string <strong>"Length: "</strong> is concatenated first using <code style="font-family:'Courier New',monospace;">+</code>, and <code style="font-family:'Courier New',monospace;">str()</code> makes the integer joinable. Output: <strong>Length: 10</strong>.`,
+    D: `&#10007; There is no TypeError here because <code style="font-family:'Courier New',monospace;">str(len(city))</code> converts the integer <em>before</em> the <code style="font-family:'Courier New',monospace;">+</code> is applied. Both sides of <code style="font-family:'Courier New',monospace;">+</code> are strings, so concatenation works fine. Output: <strong>Length: 10</strong>.`
+  },
+  q3: {
+    correct: `&#10003; <strong>Correct!</strong> <code style="font-family:'Courier New',monospace;">.find()</code> returns the <strong>index</strong> (position) of the first occurrence of the target character. In <strong>"student@school.ac.uk"</strong>: s(0) t(1) u(2) d(3) e(4) n(5) t(6) @(7) — so <code style="font-family:'Courier New',monospace;">.find("@")</code> returns <strong>7</strong>. If the character were not found, it would return <strong>&minus;1</strong>.`,
+    A: `&#10007; <code style="font-family:'Courier New',monospace;">.find()</code> does <em>not</em> return <code style="font-family:'Courier New',monospace;">True</code> or <code style="font-family:'Courier New',monospace;">False</code> — it returns an <strong>integer index</strong>. The <code style="font-family:'Courier New',monospace;">in</code> keyword returns a boolean. <code style="font-family:'Courier New',monospace;">"@" in email</code> → <code style="font-family:'Courier New',monospace;">True</code>, but <code style="font-family:'Courier New',monospace;">email.find("@")</code> → <strong>7</strong>.`,
+    C: `&#10007; <code style="font-family:'Courier New',monospace;">.find()</code> returns the <strong>position</strong> as an integer, not the character itself. The character <code style="font-family:'Courier New',monospace;">"@"</code> is already the thing you searched for — the method tells you <em>where</em> it is. Answer: <strong>7</strong>.`,
+    D: `&#10007; <strong>1</strong> would be the index of <code style="font-family:'Courier New',monospace;">'t'</code> in "student". Count carefully: s(0) t(1) u(2) d(3) e(4) n(5) t(6) <strong>@(7)</strong>. The <code style="font-family:'Courier New',monospace;">@</code> symbol is at index <strong>7</strong>.`
+  },
+  q4: {
+    correct: `&#10003; <strong>Correct!</strong> The error is on <strong>line 2</strong>. Python's <code style="font-family:'Courier New',monospace;">+</code> operator cannot join a <code style="font-family:'Courier New',monospace;">str</code> and an <code style="font-family:'Courier New',monospace;">int</code> — a TypeError is raised. The fix is to wrap <code style="font-family:'Courier New',monospace;">score</code> in <code style="font-family:'Courier New',monospace;">str()</code>: <code style="font-family:'Courier New',monospace;">"You scored: " + str(score)</code>. Option A would also fix the crash but changes <code style="font-family:'Courier New',monospace;">score</code> to a string, which could break any later arithmetic using that variable.`,
+    A: `&#10007; Option A would <em>work</em> for this specific output, but it is poor practice to store a number as a string if it is meant to be used in calculations later. The recommended fix is to keep <code style="font-family:'Courier New',monospace;">score</code> as an integer and convert it at the point of concatenation: <code style="font-family:'Courier New',monospace;">str(score)</code> on line 2.`,
+    C: `&#10007; <code style="font-family:'Courier New',monospace;">int("You scored: ")</code> would cause a <em>different</em> error — you cannot convert a sentence to an integer. The problem is that <code style="font-family:'Courier New',monospace;">score</code> is an integer and needs to be converted to a <em>string</em> using <code style="font-family:'Courier New',monospace;">str(score)</code>.`,
+    D: `&#10007; Python does <strong>not</strong> automatically convert integers when using <code style="font-family:'Courier New',monospace;">+</code> for string concatenation. This is different from some other languages. A TypeError is always raised when you try to concatenate a <code style="font-family:'Courier New',monospace;">str</code> and an <code style="font-family:'Courier New',monospace;">int</code> without explicit conversion.`
+  },
+  q5: {
+    correct: `&#10003; <strong>Correct!</strong> Methods are applied left to right: <br>Step 1: <code style="font-family:'Courier New',monospace;">"&nbsp;&nbsp;python&nbsp;&nbsp;".strip()</code> → <strong>"python"</strong> (leading/trailing spaces removed)<br>Step 2: <code style="font-family:'Courier New',monospace;">"python".upper()</code> → <strong>"PYTHON"</strong><br>Step 3: <code style="font-family:'Courier New',monospace;">"PYTHON"[:3]</code> → <strong>"PYT"</strong> (first 3 characters, indices 0–2)`,
+    A: `&#10007; <strong>"&nbsp;&nbsp;p"</strong> would only be correct if <code style="font-family:'Courier New',monospace;">.strip()</code> had not been applied. But <code style="font-family:'Courier New',monospace;">.strip()</code> runs first, removing both leading and trailing spaces, giving <strong>"python"</strong>. Then <code style="font-family:'Courier New',monospace;">.upper()</code> → <strong>"PYTHON"</strong>, then <code style="font-family:'Courier New',monospace;">[:3]</code> → <strong>"PYT"</strong>.`,
+    C: `&#10007; <strong>"pyt"</strong> would be correct if <code style="font-family:'Courier New',monospace;">.upper()</code> had not been called. But the order is <code style="font-family:'Courier New',monospace;">.strip()</code> then <code style="font-family:'Courier New',monospace;">.upper()</code> — upper case is applied <em>before</em> slicing. So the first 3 characters of <strong>"PYTHON"</strong> are <strong>"PYT"</strong>, not "pyt".`,
+    D: `&#10007; <strong>"PYTHON"</strong> would be the result if the slice <code style="font-family:'Courier New',monospace;">[:3]</code> had not been applied. The full chain is: strip → <strong>"python"</strong>, upper → <strong>"PYTHON"</strong>, slice <code style="font-family:'Courier New',monospace;">[:3]</code> → <strong>"PYT"</strong>.`
+  },
+  q6: {
+    correct: `&#10003; <strong>Correct!</strong> <code style="font-family:'Courier New',monospace;">.isdigit()</code> returns <code style="font-family:'Courier New',monospace;">True</code> for any character that is a digit (0–9). In <strong>"4CP0 is gr8"</strong>, the digit characters are: <strong>'4'</strong> (index 0), <strong>'0'</strong> (index 3), and <strong>'8'</strong> (index 10). That is <strong>3</strong> digits in total. Each increments <code style="font-family:'Courier New',monospace;">count</code> by 1, giving a final value of <strong>3</strong>.`,
+    A: `&#10007; <strong>2</strong> would miss one digit. Check the full string <strong>"4CP0 is gr8"</strong> character by character: '4' ✓, 'C' ✗, 'P' ✗, '0' ✓, ' ' ✗, 'i' ✗, 's' ✗, ' ' ✗, 'g' ✗, 'r' ✗, '8' ✓. Three digit characters: 4, 0, 8 → count = <strong>3</strong>.`,
+    B: `&#10007; <strong>11</strong> is the total length of the string, not the number of digits. <code style="font-family:'Courier New',monospace;">.isdigit()</code> only returns <code style="font-family:'Courier New',monospace;">True</code> for digit characters (0–9). Three characters qualify: '4', '0', '8' → count = <strong>3</strong>.`,
+    D: `&#10007; <strong>0</strong> would mean no digits were found. But '4', '0', and '8' in <strong>"4CP0 is gr8"</strong> are all digits. <code style="font-family:'Courier New',monospace;">.isdigit()</code> correctly identifies them, so <code style="font-family:'Courier New',monospace;">count</code> is incremented 3 times. Final value: <strong>3</strong>.`
+  },
+  q7: {
+    correct: `&#10003; <strong>Correct!</strong> The error is in the start index. In <strong>"Ada Lovelace"</strong>: A(0) d(1) a(2). The student used <code style="font-family:'Courier New',monospace;">full[1:3]</code> which starts at index 1, giving <strong>"da"</strong> — missing the 'A' at index 0. The fix is <code style="font-family:'Courier New',monospace;">full[0:3]</code>, which takes indices 0, 1, 2 → <strong>"Ada"</strong>. Remember: Python always starts counting from 0.`,
+    B: `&#10007; <code style="font-family:'Courier New',monospace;">full[1:4]</code> would give <strong>"da "</strong> — still starting from the wrong place (index 1) and now including the space at index 3. The real problem is the <em>start</em> index, not the end. Using <code style="font-family:'Courier New',monospace;">full[0:3]</code> correctly gives <strong>"Ada"</strong>: A(0) d(1) a(2).`,
+    C: `&#10007; The code is <strong>not</strong> correct. <code style="font-family:'Courier New',monospace;">full[1:3]</code> starts at index 1 — that is <strong>'d'</strong>, not 'A'. It would print <strong>"da"</strong>, missing the capital A at index 0. The fix is to start at index 0: <code style="font-family:'Courier New',monospace;">full[0:3]</code>.`,
+    D: `&#10007; Underscores are perfectly valid in Python variable names — <code style="font-family:'Courier New',monospace;">first_name</code> is a common and recommended naming style (called snake_case). The actual error is in the slice: <code style="font-family:'Courier New',monospace;">full[1:3]</code> starts at index 1, missing the 'A' at index 0. The fix is <code style="font-family:'Courier New',monospace;">full[0:3]</code>.`
+  },
+  q8: {
+    correct: `&#10003; <strong>Correct!</strong> The loop prepends each character: after 'D' → <strong>"D"</strong>, after 'a' → <strong>"aD"</strong>, after 't' → <strong>"taD"</strong>, after 'a' → <strong>"ataD"</strong>. Because each new character is placed <em>before</em> the existing string (<code style="font-family:'Courier New',monospace;">ch + output</code>), the final result is the reverse of "Data".`,
+    A: `&#10007; <strong>"Data"</strong> would be printed if the loop had used <code style="font-family:'Courier New',monospace;">output = output + ch</code> (appending). But the code uses <code style="font-family:'Courier New',monospace;">ch + output</code> — each character is <em>prepended</em>, not appended. This reverses the string, giving <strong>"ataD"</strong>.`,
+    B: `&#10007; <strong>"DATA"</strong> would require <code style="font-family:'Courier New',monospace;">.upper()</code> to have been called. No case conversion happens in this code — only the order of characters changes. The reversed string keeps the original capitalisation: <strong>"ataD"</strong>.`,
+    D: `&#10007; <code style="font-family:'Courier New',monospace;">+</code> works perfectly well to join two strings — and a single character like <code style="font-family:'Courier New',monospace;">ch</code> <em>is</em> a string of length 1 in Python. There is no TypeError here. The code runs correctly, prepending each character to build up <strong>"ataD"</strong>.`
+  },
+  q9: {
+    correct: `&#10003; <strong>Correct!</strong> Methods chain left to right: <br>Step 1: <code style="font-family:'Courier New',monospace;">"Hello_World".replace("_", " ")</code> → <strong>"Hello World"</strong> (underscore replaced with a space)<br>Step 2: <code style="font-family:'Courier New',monospace;">"Hello World".lower()</code> → <strong>"hello world"</strong>`,
+    A: `&#10007; <strong>"Hello_World"</strong> would be the output if neither method had changed anything. But <code style="font-family:'Courier New',monospace;">.replace("_", " ")</code> swaps the underscore for a space, and <code style="font-family:'Courier New',monospace;">.lower()</code> converts to lower case. Output: <strong>"hello world"</strong>.`,
+    C: `&#10007; <strong>"Hello World"</strong> would be the result if <code style="font-family:'Courier New',monospace;">.lower()</code> had not been applied. But the chain ends with <code style="font-family:'Courier New',monospace;">.lower()</code>, which converts every character to lower case <em>after</em> the replacement. Final output: <strong>"hello world"</strong>.`,
+    D: `&#10007; <strong>"HELLO WORLD"</strong> would require <code style="font-family:'Courier New',monospace;">.upper()</code>, not <code style="font-family:'Courier New',monospace;">.lower()</code>. The code calls <code style="font-family:'Courier New',monospace;">.lower()</code>, converting everything to lower case after replacing the underscore. Output: <strong>"hello world"</strong>.`
+  },
+  q10: {
+    correct: `&#10003; <strong>Correct!</strong> <code style="font-family:'Courier New',monospace;">username.lower() == "admin"</code> converts whatever the user typed to lower case before comparing. So <strong>"Admin"</strong>, <strong>"ADMIN"</strong>, <strong>"aDmIn"</strong> all become <strong>"admin"</strong> and the condition is <code style="font-family:'Courier New',monospace;">True</code>. This is the standard pattern for case-insensitive comparison in Python.`,
+    A: `&#10007; <code style="font-family:'Courier New',monospace;">username == "admin"</code> is case-sensitive — it only grants access if the user types exactly <strong>"admin"</strong> in lower case. Typing <strong>"Admin"</strong> or <strong>"ADMIN"</strong> would be denied. The fix is <code style="font-family:'Courier New',monospace;">username.lower() == "admin"</code>.`,
+    B: `&#10007; <code style="font-family:'Courier New',monospace;">username.upper() == "admin"</code> converts input to upper case (e.g. <strong>"ADMIN"</strong>) but then compares it to the lower-case string <strong>"admin"</strong>. These will never be equal. The comparison string must match the case produced by the method: either <code style="font-family:'Courier New',monospace;">.upper() == "ADMIN"</code> or <code style="font-family:'Courier New',monospace;">.lower() == "admin"</code>.`,
+    D: `&#10007; <code style="font-family:'Courier New',monospace;">str(username)</code> is unnecessary — <code style="font-family:'Courier New',monospace;">input()</code> already returns a string. This line wouldn't crash, but it doesn't solve the case-sensitivity problem. Typing <strong>"ADMIN"</strong> would still be denied. The correct fix is <code style="font-family:'Courier New',monospace;">username.lower() == "admin"</code>.`
+  }
+};
+
+/* ── question metadata for results breakdown ── */
+const Q_LABELS = [
+  'Q1: Negative indexing in "Algorithm"',
+  'Q2: Tracing len() + str() + concatenation',
+  'Q3: What .find() returns',
+  'Q4: Spot the TypeError — fix str()',
+  'Q5: Chained .strip().upper()[:3]',
+  'Q6: Counting digits with .isdigit()',
+  'Q7: Spot the error — wrong start index in slice',
+  'Q8: Tracing the string reversal loop',
+  'Q9: Chained .replace().lower()',
+  'Q10: Completing a case-insensitive login'
+];
+
+/* ── progress tracking ── */
+const answered = {};
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const name = radio.name;
+    answered[name] = radio.value;
+    updateProgress();
+  });
+});
+
+function updateProgress() {
+  const n = Object.keys(answered).length;
+  document.getElementById('progressBar').style.width = (n / 10 * 100) + '%';
+  document.getElementById('progressCount').textContent = n + ' / 10 answered';
+}
+
+/* ── submit ── */
+function submitQuiz() {
+  // check all answered
+  const allNames = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10'];
+  const unanswered = allNames.filter(q => !answered[q]);
+  if (unanswered.length > 0) {
+    document.getElementById('unansWarn').style.display = 'block';
+    // scroll to first unanswered
+    const idx = allNames.indexOf(unanswered[0]) + 1;
+    document.getElementById('card' + idx).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('unansWarn').style.display = 'none';
+
+  let score = 0;
+  const breakdown = [];
+
+  allNames.forEach((qname, i) => {
+    const chosen = answered[qname];
+    const correct = ANSWERS[qname];
+    const isRight = chosen === correct;
+    if (isRight) score++;
+
+    // style the options
+    const opts = document.querySelectorAll(`input[name="${qname}"]`);
+    opts.forEach(opt => {
+      const label = opt.nextElementSibling;
+      label.classList.add('disabled');
+      if (opt.value === correct) label.classList.add('correct');
+      if (opt.value === chosen && !isRight) label.classList.add('wrong');
+    });
+
+    // show feedback
+    const fbDiv = document.getElementById('fb' + (i+1));
+    const fbData = FEEDBACK[qname];
+    let fbHtml;
+    if (isRight) {
+      fbHtml = fbData.correct;
+    } else {
+      fbHtml = fbData[chosen] || fbData.correct;
+    }
+    fbDiv.innerHTML = fbHtml;
+    fbDiv.classList.add('show', isRight ? 'fb-ok' : 'fb-bad');
+
+    // card border
+    document.getElementById('card'+(i+1)).classList.add(isRight ? 'answered-correct' : 'answered-wrong');
+
+    breakdown.push({ label: Q_LABELS[i], correct: isRight });
+  });
+
+  // disable submit button
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'Submitted ✓';
+
+  // build results
+  const pct = Math.round(score / 10 * 100);
+  document.getElementById('scoreDisplay').textContent = pct + '%';
+  document.getElementById('scoreDisplay').style.color = pct >= 80 ? '#1b5e20' : pct >= 60 ? '#0d47a1' : pct >= 40 ? '#e65100' : '#C62828';
+  document.getElementById('scoreFraction').textContent = score + ' out of 10 questions correct';
+
+  const gb = document.getElementById('gradeBand');
+  if (pct >= 90) {
+    gb.className = 'grade-band grade-a';
+    gb.innerHTML = '&#127775; Outstanding! You have mastered string manipulation in Python. Excellent preparation for the 4CP0 exam.';
+  } else if (pct >= 70) {
+    gb.className = 'grade-band grade-b';
+    gb.innerHTML = '&#128077; Strong work! You have a solid understanding. Review the questions you missed and focus on the areas below.';
+  } else if (pct >= 50) {
+    gb.className = 'grade-band grade-c';
+    gb.innerHTML = '&#128218; Good effort — you are on the right track. Read the feedback carefully for each question you missed.';
+  } else {
+    gb.className = 'grade-band grade-d';
+    gb.innerHTML = '&#128203; Keep going! Read all the feedback below carefully and re-visit your pre-learning notes before your next lesson.';
+  }
+
+  const bList = document.getElementById('breakdownList');
+  bList.innerHTML = '';
+  breakdown.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML = `<span class="breakdown-icon">${item.correct ? '&#10003;' : '&#10007;'}</span>
+      <span class="breakdown-q">${item.label}</span>
+      <span class="breakdown-result ${item.correct ? 'ok' : 'bad'}">${item.correct ? 'Correct' : 'Incorrect'}</span>`;
+    bList.appendChild(row);
+  });
+
+  // next steps
+  const missed = breakdown.filter(b => !b.correct).map(b => b.label);
+  const ns = document.getElementById('nextStepsList');
+  ns.innerHTML = '';
+  if (missed.length === 0) {
+    ns.innerHTML = '<li>Brilliant — no gaps identified. Challenge yourself by writing your own string manipulation programs from scratch.</li>';
+  } else {
+    ns.innerHTML = '<li>Scroll back up and read the green feedback boxes for every question you got right — they contain useful exam tips.</li>';
+    ns.innerHTML += '<li>Read the red feedback boxes carefully for every question you missed — each one explains the exact reasoning.</li>';
+    if (missed.some(m => m.includes('index') || m.includes('slice') || m.includes('Postcode'))) {
+      ns.innerHTML += '<li>Focus area: <strong>indexing and slicing</strong> — practise drawing the numbered boxes diagram for different strings.</li>';
+    }
+    if (missed.some(m => m.includes('str()') || m.includes('TypeError'))) {
+      ns.innerHTML += '<li>Focus area: <strong>type conversion</strong> — remember that <code style="font-family:\'Courier New\',monospace;">str()</code> is always needed before concatenating a number with a string.</li>';
+    }
+    if (missed.some(m => m.includes('Chained') || m.includes('reversal') || m.includes('digit'))) {
+      ns.innerHTML += '<li>Focus area: <strong>method chaining and loops</strong> — trace through each step individually, one method at a time.</li>';
+    }
+    if (missed.some(m => m.includes('find') || m.includes('case'))) {
+      ns.innerHTML += '<li>Focus area: <strong>string methods</strong> — revisit the methods table from your pre-learning and memorise what each one returns.</li>';
+    }
+  }
+
+  const panel = document.getElementById('resultsPanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
